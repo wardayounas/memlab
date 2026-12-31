@@ -1,50 +1,49 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const pool = require("../config/db");
+const { jwtSecret } = require("../config/auth");
+const HttpError = require("../utils/httpError");
 
-async function register(req, res, next) {
+const UNIQUE_VIOLATION = "23505";
+
+function session(user) {
+  return {
+    token: jwt.sign({ id: user.id }, jwtSecret, { expiresIn: "12h" }),
+    user: { id: user.id, name: user.name, email: user.email },
+  };
+}
+
+async function register(req, res) {
+  const { name, email, password } = req.body;
+  const passwordHash = await bcrypt.hash(password, 12);
+
   try {
-    const { name, email, password } = req.body || {};
-    if (!name || !email || !password || password.length < 8) {
-      return res.status(400).json({ error: "Name, valid email, and password (at least 8 characters) are required." });
-    }
-
-    const normalizedEmail = String(email).trim().toLowerCase();
-    const passwordHash = await bcrypt.hash(password, 12);
-    const result = await pool.query(
-      "INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id, name, email, created_at",
-      [String(name).trim(), normalizedEmail, passwordHash]
+    const { rows } = await pool.query(
+      "INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id, name, email",
+      [name, email, passwordHash]
     );
-    res.status(201).json({ user: result.rows[0] });
+    res.status(201).json(session(rows[0]));
   } catch (error) {
-    if (error.code === "23505") return res.status(409).json({ error: "An account with this email already exists." });
-    next(error);
+    if (error.code === UNIQUE_VIOLATION) throw new HttpError(409, "An account with this email already exists.");
+    throw error;
   }
 }
 
-async function login(req, res, next) {
-  try {
-    const { email, password } = req.body || {};
-    if (!email || !password) return res.status(400).json({ error: "Email and password are required." });
+async function login(req, res) {
+  const { email, password } = req.body;
+  const { rows } = await pool.query("SELECT id, name, email, password_hash FROM users WHERE email = $1", [email]);
+  const user = rows[0];
 
-    const result = await pool.query(
-      "SELECT id, name, email, password_hash FROM users WHERE email = $1",
-      [String(email).trim().toLowerCase()]
-    );
-    const user = result.rows[0];
-    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-      return res.status(401).json({ error: "Incorrect email or password." });
-    }
-
-    const token = jwt.sign(
-      { id: user.id, email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: "2h" }
-    );
-    res.json({ token, user: { id: user.id, name: user.name, email: user.email } });
-  } catch (error) {
-    next(error);
+  if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+    throw new HttpError(401, "Incorrect email or password.");
   }
+  res.json(session(user));
 }
 
-module.exports = { register, login };
+async function me(req, res) {
+  const { rows } = await pool.query("SELECT id, name, email FROM users WHERE id = $1", [req.user.id]);
+  if (!rows[0]) throw new HttpError(401, "This account no longer exists.");
+  res.json({ user: rows[0] });
+}
+
+module.exports = { register, login, me };
