@@ -19,5 +19,9 @@ expect "unknown module" 2 '{"module":"disk"}'
 expect "decimal size" 2 '{"module":"allocation","algorithm":"first_fit","memorySize":64.5,"operations":[]}'
 expect "huge number" 2 '{"module":"allocation","algorithm":"first_fit","memorySize":18446744073709551615,"operations":[]}'
 
+for sample in ../tests/samples/*.json; do
+    expect "$sample" 0 "$(cat "$sample")"
+done
+
 [ "$failed" -eq 0 ] && echo "command line checks passed"
 exit "$failed"

@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cpp-core
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test
+      - name: Test with memory checks
+        run: make clean test
+        env:
+          CXXFLAGS: -O1 -g -fsanitize=address,undefined

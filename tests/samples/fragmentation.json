@@ -1,0 +1,15 @@
+{
+  "module": "allocation",
+  "algorithm": "first_fit",
+  "memorySize": 1024,
+  "operations": [
+    { "type": "allocate", "process": "P1", "size": 300 },
+    { "type": "allocate", "process": "P2", "size": 200 },
+    { "type": "allocate", "process": "P3", "size": 300 },
+    { "type": "free", "process": "P1" },
+    { "type": "allocate", "process": "P4", "size": 400 },
+    { "type": "free", "process": "P2" },
+    { "type": "allocate", "process": "P4", "size": 400 },
+    { "type": "allocate", "process": "P5", "size": 80 }
+  ]
+}

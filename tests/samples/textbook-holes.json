@@ -1,0 +1,21 @@
+{
+  "module": "allocation",
+  "algorithm": "first_fit",
+  "layout": [
+    { "size": 100 },
+    { "process": "OS1", "size": 10 },
+    { "size": 500 },
+    { "process": "OS2", "size": 10 },
+    { "size": 200 },
+    { "process": "OS3", "size": 10 },
+    { "size": 300 },
+    { "process": "OS4", "size": 10 },
+    { "size": 600 }
+  ],
+  "operations": [
+    { "type": "allocate", "process": "P1", "size": 212 },
+    { "type": "allocate", "process": "P2", "size": 417 },
+    { "type": "allocate", "process": "P3", "size": 112 },
+    { "type": "allocate", "process": "P4", "size": 426 }
+  ]
+}

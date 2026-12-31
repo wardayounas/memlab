@@ -1,0 +1,7 @@
+{
+  "module": "paging",
+  "pageSize": 1024,
+  "tlbSize": 2,
+  "pageTable": [5, 2, null, 7],
+  "addresses": [0, 1023, 1024, 3172, 0, 2048, 4096]
+}
