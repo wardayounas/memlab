@@ -3,13 +3,16 @@ import { useSearchParams } from 'react-router-dom';
 import { api } from '../utils/api';
 import { drafts } from '../utils/drafts';
 import { examples } from '../utils/examples';
-import { algorithmName, MODULES } from '../utils/labels';
+import { ALGORITHMS, MODULES } from '../utils/labels';
+import { useScenarios } from '../utils/scenarios.jsx';
 import SavePanel from './SavePanel.jsx';
+import Segmented from './Segmented.jsx';
 import StepPlayer from './StepPlayer.jsx';
 import StepTable from './StepTable.jsx';
 
 export default function Workspace({ module, Form, View, Compare, columns }) {
   const { toDraft, toWorkload } = drafts[module];
+  const { refresh } = useScenarios();
   const [params, setParams] = useSearchParams();
   const scenarioId = params.get('scenario');
 
@@ -18,6 +21,7 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
   const [runs, setRuns] = useState([]);
   const [result, setResult] = useState(null);
   const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const [comparison, setComparison] = useState(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -25,13 +29,8 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
 
   function show(workload, trace) {
     setResult({ workload, trace });
+    setPlaying(false);
     setIndex(0);
-  }
-
-  function open(workload) {
-    setDraft(toDraft(workload));
-    setComparison(null);
-    setError('');
   }
 
   async function attempt(name, work) {
@@ -46,9 +45,25 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
     }
   }
 
+  const simulate = (nextDraft, play = false) =>
+    attempt('run', async () => {
+      const workload = toWorkload(nextDraft);
+      const { trace } = await api('POST', '/simulations', { workload });
+      setComparison(null);
+      show(workload, trace);
+      setPlaying(play);
+    });
+
+  function openExample(name) {
+    const next = toDraft(examples[module][name]);
+    setDraft(next);
+    simulate(next);
+  }
+
   async function openRun(id, runId) {
     const { run } = await api('GET', `/scenarios/${id}/runs/${runId}`);
-    open(run.workload);
+    setDraft(toDraft(run.workload));
+    setComparison(null);
     show(run.workload, run.trace);
   }
 
@@ -63,28 +78,32 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
     if (!scenarioId) {
       setScenario(null);
       setRuns([]);
+      if (!result) simulate(draft);
       return;
     }
     if (String(scenario?.id) === scenarioId) return;
     attempt('load', async () => {
       const data = await loadScenario(scenarioId);
-      open(data.scenario.workload);
+      setDraft(toDraft(data.scenario.workload));
       if (data.runs[0]) await openRun(scenarioId, data.runs[0].id);
     });
   }, [scenarioId]);
 
-  useEffect(() => {
-    if (!result) return;
-    const { top } = stage.current.getBoundingClientRect();
-    if (top < 0 || top > window.innerHeight / 2) stage.current.scrollIntoView();
-  }, [result]);
+  function run() {
+    simulate(draft, true);
+    if (stage.current.getBoundingClientRect().top < 0) stage.current.scrollIntoView();
+  }
 
-  const run = () =>
+  const chooseAlgorithm = (algorithm) =>
     attempt('run', async () => {
-      const workload = toWorkload(draft);
-      const { trace } = await api('POST', '/simulations', { workload });
-      setComparison(null);
-      show(workload, trace);
+      const next = { ...draft, algorithm };
+      const workload = toWorkload(next);
+      const known = !changed && comparison?.traces.find((trace) => trace.algorithm === algorithm);
+      const trace = known || (await api('POST', '/simulations', { workload })).trace;
+      if (changed) setComparison(null);
+      setDraft(next);
+      setResult({ workload, trace });
+      setIndex(Math.min(index, trace.steps.length - 1));
     });
 
   const compare = () =>
@@ -105,15 +124,15 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
         : await api('POST', '/scenarios', { name, workload });
       const { id } = saved.scenario;
       const { run: stored } = await api('POST', `/scenarios/${id}/runs`);
-      await loadScenario(id);
+      await Promise.all([loadScenario(id), refresh()]);
       setComparison(null);
       show(stored.workload, stored.trace);
       setParams({ scenario: id }, { replace: true });
     });
 
-  function pickTrace(trace) {
-    setDraft({ ...draft, algorithm: trace.algorithm });
-    show({ ...result.workload, algorithm: trace.algorithm }, trace);
+  function showSteps(algorithm) {
+    chooseAlgorithm(algorithm);
+    stage.current.scrollIntoView({ behavior: 'smooth' });
   }
 
   let changed = false;
@@ -130,19 +149,61 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
 
   return (
     <div className="workspace">
-      <section className="inputs panel" aria-label="Workload">
+      <header className="workspace-head">
         <h1>{scenario?.name ?? MODULES[module].title}</h1>
-        <label>
-          Example
-          <select value="" onChange={(event) => open(examples[module][event.target.value])}>
-            <option value="" disabled>Load an example…</option>
-            {Object.keys(examples[module]).map((name) => <option key={name}>{name}</option>)}
-          </select>
-        </label>
+        <div className="chips" aria-label="Examples">
+          <span>Try</span>
+          {Object.keys(examples[module]).map((name) => (
+            <button key={name} disabled={Boolean(busy)} onClick={() => openExample(name)}>{name}</button>
+          ))}
+        </div>
+      </header>
+
+      <div className="stage" ref={stage}>
+        {!trace && (
+          <div className="glass empty-stage" role="status">{busy ? 'Loading…' : 'Press Run to see each step.'}</div>
+        )}
+        {trace && (
+          <section className="glass simulation" aria-label="Simulation">
+            {ALGORITHMS[module] && (
+              <Segmented label="Algorithm" options={ALGORITHMS[module]} value={trace.algorithm} onChange={chooseAlgorithm} />
+            )}
+            {changed && <p className="notice">The workload has changed. Press Run to update this result.</p>}
+            <p className="explanation" aria-live="polite">
+              <span key={`${trace.algorithm}-${index}`}>{step.explanation}</span>
+            </p>
+            <View trace={trace} workload={result.workload} index={index} onSelect={setIndex} />
+            <StepPlayer
+              count={trace.steps.length}
+              index={index}
+              playing={playing}
+              onPlaying={setPlaying}
+              onChange={setIndex}
+            />
+          </section>
+        )}
+        {trace && Compare && (
+          <section className="glass" aria-label="Comparison">
+            <div className="section-head">
+              <h2>Same workload, every algorithm</h2>
+              <button onClick={compare} disabled={Boolean(busy)}>{busy === 'compare' ? 'Comparing…' : 'Compare'}</button>
+            </div>
+            {comparison && (
+              <Compare {...comparison} workload={result.workload} selected={trace.algorithm} onSelect={showSteps} />
+            )}
+          </section>
+        )}
+        {trace && (
+          <section className="glass" aria-label="All steps">
+            <h2>All steps</h2>
+            <StepTable steps={trace.steps} index={index} columns={columns} onSelect={setIndex} />
+          </section>
+        )}
+      </div>
+
+      <section className="setup glass" aria-label="Workload">
         <Form draft={draft} onChange={(fields) => setDraft({ ...draft, ...fields })} />
-        <button className="primary" onClick={run} disabled={Boolean(busy)}>
-          {busy === 'run' ? 'Running…' : 'Run'}
-        </button>
+        <button className="primary" onClick={run} disabled={Boolean(busy)}>{busy === 'run' ? 'Running…' : 'Run'}</button>
         {error && <p className="error" role="alert">{error}</p>}
         <SavePanel
           key={scenario?.id ?? 'new'}
@@ -155,48 +216,6 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
           onOpenRun={(runId) => attempt('load', () => openRun(scenario.id, runId))}
         />
       </section>
-
-      <div className="stage" ref={stage}>
-        {!trace && (
-          <div className="panel empty-stage" role="status">
-            {busy === 'load' ? 'Loading the saved run…' : 'Press Run to see each step and the reason behind it.'}
-          </div>
-        )}
-        {trace && (
-          <>
-            <section className="panel" aria-label="Simulation">
-              <StepPlayer
-                title={algorithmName(module, trace.algorithm) || MODULES[module].title}
-                count={trace.steps.length}
-                index={index}
-                onChange={setIndex}
-              />
-              {changed && <p className="notice">The workload has changed. Press Run to update this result.</p>}
-              <p className="explanation" aria-live="polite">{step.explanation}</p>
-              <View trace={trace} workload={result.workload} index={index} onSelect={setIndex} />
-            </section>
-
-            {Compare && (
-              <section className="panel" aria-label="Comparison">
-                <div className="section-head">
-                  <h2>Same workload, every algorithm</h2>
-                  <button onClick={compare} disabled={Boolean(busy)}>
-                    {busy === 'compare' ? 'Comparing…' : 'Compare'}
-                  </button>
-                </div>
-                {comparison && (
-                  <Compare {...comparison} workload={result.workload} selected={trace.algorithm} onSelect={pickTrace} />
-                )}
-              </section>
-            )}
-
-            <section className="panel" aria-label="All steps">
-              <h2>All steps</h2>
-              <StepTable steps={trace.steps} index={index} columns={columns} onSelect={setIndex} />
-            </section>
-          </>
-        )}
-      </div>
     </div>
   );
 }

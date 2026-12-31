@@ -1,5 +1,4 @@
 import Badge from '../components/Badge.jsx';
-import PagingTabs from '../components/PagingTabs.jsx';
 import Stats from '../components/Stats.jsx';
 import Workspace from '../components/Workspace.jsx';
 
@@ -69,10 +68,20 @@ function View({ trace, workload, index }) {
 
   return (
     <>
-      <div className="translation">
+      <div className="translation" key={index}>
         <SplitAddress title="Logical address" value={address} parts={[['page', page], ['offset', offset]]} />
 
-        <div className="lookups">
+        {frame === null ? (
+          <div className="address invalid">
+            <h3>Physical address</h3>
+            <p className="address-value">none</p>
+            <Badge tone="bad">invalid page</Badge>
+          </div>
+        ) : (
+          <SplitAddress title="Physical address" value={physicalAddress} parts={[['frame', frame], ['offset', offset]]} />
+        )}
+
+        <div className="lookup">
           <table>
             <caption>TLB after this step {tlbBadge(step)}</caption>
             <thead><tr><th scope="col">Page</th><th scope="col">Frame</th><th scope="col">Last used</th></tr></thead>
@@ -85,31 +94,21 @@ function View({ trace, workload, index }) {
               {tlbEntries.length === 0 && <tr><td colSpan={3}>Empty</td></tr>}
             </tbody>
           </table>
-
-          <div className="page-table">
-            <table>
-              <caption>Page table <span>{usedTable ? 'read' : 'not needed'}</span></caption>
-              <thead><tr><th scope="col">Page</th><th scope="col">Frame</th></tr></thead>
-              <tbody>
-                {pageTable.map((entry, i) => (
-                  <tr key={i} className={usedTable && i === page ? 'current' : ''}>
-                    <td>{i}</td><td>{entry ?? 'invalid'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </div>
 
-        {frame === null ? (
-          <div className="address">
-            <h3>Physical address</h3>
-            <p className="address-value">none</p>
-            <Badge tone="bad">invalid page</Badge>
-          </div>
-        ) : (
-          <SplitAddress title="Physical address" value={physicalAddress} parts={[['frame', frame], ['offset', offset]]} />
-        )}
+        <div className="lookup">
+          <table>
+            <caption>Page table <span>{usedTable ? 'read' : 'not needed'}</span></caption>
+            <thead><tr><th scope="col">Page</th><th scope="col">Frame</th></tr></thead>
+            <tbody>
+              {pageTable.map((entry, i) => (
+                <tr key={i} className={usedTable && i === page ? 'current' : ''}>
+                  <td>{i}</td><td>{entry ?? 'invalid'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       <Stats
         items={[
@@ -124,10 +123,5 @@ function View({ trace, workload, index }) {
 }
 
 export default function TranslationPage() {
-  return (
-    <>
-      <PagingTabs />
-      <Workspace module="paging" Form={Form} View={View} columns={columns} />
-    </>
-  );
+  return <Workspace module="paging" Form={Form} View={View} columns={columns} />;
 }

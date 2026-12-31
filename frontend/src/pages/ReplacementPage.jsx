@@ -1,9 +1,7 @@
 import { Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import AlgorithmPicker from '../components/AlgorithmPicker.jsx';
 import Badge from '../components/Badge.jsx';
 import FrameSweep from '../components/FrameSweep.jsx';
-import PagingTabs from '../components/PagingTabs.jsx';
 import Stats from '../components/Stats.jsx';
 import Workspace from '../components/Workspace.jsx';
 import { algorithmName, plural } from '../utils/labels';
@@ -40,7 +38,6 @@ function Form({ draft, onChange }) {
 
   return (
     <>
-      <AlgorithmPicker module="replacement" value={draft.algorithm} onChange={(algorithm) => onChange({ algorithm })} />
       <label>
         Frames
         <input inputMode="numeric" value={draft.frames} onChange={(event) => onChange({ frames: event.target.value })} />
@@ -73,6 +70,18 @@ function View({ trace, index, onSelect }) {
 
   return (
     <>
+      <ul className="frames">
+        {step.frames.map((frame, slot) => (
+          <li key={slot} className={step.slot !== slot ? '' : step.hit ? 'hit' : 'loaded'}>
+            <span>Frame {slot}</span>
+            {frame ? <b key={frame.page}>{frame.page}</b> : <span className="vacant">empty</span>}
+            <small>{frame && frameDetail[algorithm](frame)}</small>
+            {step.slot === slot && step.evicted !== null && <small>replaced page {step.evicted}</small>}
+            {step.hand === slot && <em>clock hand</em>}
+          </li>
+        ))}
+      </ul>
+
       <div className="scroll" ref={grid}>
         <table className="frame-grid">
           <thead>
@@ -108,17 +117,6 @@ function View({ trace, index, onSelect }) {
         </table>
       </div>
 
-      <ul className="frames">
-        {step.frames.map((frame, slot) => (
-          <li key={slot} className={step.slot === slot ? 'current' : ''}>
-            <span>Frame {slot}</span>
-            <b>{frame ? frame.page : 'empty'}</b>
-            <small>{frame && frameDetail[algorithm](frame)}</small>
-            {step.hand === slot && <em>clock hand</em>}
-          </li>
-        ))}
-      </ul>
-
       <Stats
         items={[
           ['Hits so far', step.hits],
@@ -150,7 +148,7 @@ function Compare({ traces, points, sweptWith, workload, selected, onSelect }) {
                   <b>{faults}</b>
                   {faults === fewest && <small>fewest</small>}
                 </td>
-                <td><button className="link" onClick={() => onSelect(trace)}>Show steps</button></td>
+                <td><button className="link" onClick={() => onSelect(trace.algorithm)}>Show steps</button></td>
               </tr>
             );
           })}
@@ -162,10 +160,5 @@ function Compare({ traces, points, sweptWith, workload, selected, onSelect }) {
 }
 
 export default function ReplacementPage() {
-  return (
-    <>
-      <PagingTabs />
-      <Workspace module="replacement" Form={Form} View={View} Compare={Compare} columns={columns} />
-    </>
-  );
+  return <Workspace module="replacement" Form={Form} View={View} Compare={Compare} columns={columns} />;
 }

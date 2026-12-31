@@ -30,11 +30,11 @@ If port 8080 is taken, run `HTTP_PORT=8090 docker compose up --build`.
 
 ## Try Belady's anomaly
 
-1. Open **Paging**, then **Page replacement**. The string `1 2 3 4 1 2 5 1 2 3 4 5` is already filled in.
-2. Press **Run**, then **Compare**.
+1. Open **Page replacement** in the sidebar. The string `1 2 3 4 1 2 5 1 2 3 4 5` is already filled in.
+2. Press **Play** to watch it, then **Compare**.
 3. FIFO has 9 faults with 3 frames and 10 with 4. The chart marks the point where an extra frame makes things worse.
 
-![Stepping through FIFO page replacement](docs/images/replacement.jpg)
+![Stepping through LRU page replacement](docs/images/replacement.jpg)
 
 ## How it fits together
 

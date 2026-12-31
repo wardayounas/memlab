@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import { useState } from 'react';
 import { parseOperation } from '../utils/drafts';
-import AlgorithmPicker from './AlgorithmPicker.jsx';
+import Segmented from './Segmented.jsx';
 
 export default function AllocationForm({ draft, onChange }) {
   const [entry, setEntry] = useState({ type: 'allocate', process: '', size: '' });
@@ -21,19 +21,15 @@ export default function AllocationForm({ draft, onChange }) {
 
   return (
     <>
-      <AlgorithmPicker module="allocation" value={draft.algorithm} onChange={(algorithm) => onChange({ algorithm })} />
-
-      <fieldset className="picker">
-        <legend>Memory at the start</legend>
-        <label>
-          <input type="radio" name="start" checked={draft.start === 'empty'} onChange={() => onChange({ start: 'empty' })} />
-          Empty
-        </label>
-        <label>
-          <input type="radio" name="start" checked={draft.start === 'layout'} onChange={() => onChange({ start: 'layout' })} />
-          Custom
-        </label>
-      </fieldset>
+      <div className="field">
+        <h2>Memory at the start</h2>
+        <Segmented
+          label="Memory at the start"
+          options={{ empty: 'Empty', layout: 'Custom' }}
+          value={draft.start}
+          onChange={(start) => onChange({ start })}
+        />
+      </div>
       {draft.start === 'empty' ? (
         <label>
           Size in KB
@@ -47,7 +43,7 @@ export default function AllocationForm({ draft, onChange }) {
         </label>
       )}
 
-      <div>
+      <div className="field">
         <h2>Operations</h2>
         <ol className="operations">
           {operations.map((operation, i) => (

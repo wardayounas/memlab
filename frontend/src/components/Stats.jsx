@@ -4,7 +4,7 @@ export default function Stats({ items }) {
       {items.map(([label, value]) => (
         <div key={label}>
           <dt>{label}</dt>
-          <dd>{value}</dd>
+          <dd key={value}>{value}</dd>
         </div>
       ))}
     </dl>

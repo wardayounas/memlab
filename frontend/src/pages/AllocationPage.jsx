@@ -19,7 +19,7 @@ function View({ trace, index }) {
   const before = index === 0 ? trace.initial : trace.steps[index - 1];
   const colour = colourOf(trace);
   const chosen = step.result === 'allocated' ? step.start : null;
-  const notes = Object.fromEntries(
+  const notes = new Map(
     (step.examined ?? []).map((hole) => {
       const picked = chosen === hole.start;
       return [hole.start, picked ? 'chosen' : hole.fits ? 'fits' : 'too small'];
@@ -29,13 +29,20 @@ function View({ trace, index }) {
   return (
     <>
       <MemoryMap
+        key={`${trace.algorithm}-${index}`}
         title="Before"
         blocks={before.blocks}
         colour={colour}
         notes={notes}
         cursor={trace.algorithm === 'next_fit' ? before.cursor ?? 0 : undefined}
       />
-      <MemoryMap title="After" blocks={step.blocks} colour={colour} />
+      <MemoryMap
+        title="After"
+        size="large"
+        blocks={step.blocks}
+        colour={colour}
+        active={step.result === 'allocated' || step.result === 'freed' ? step.start : undefined}
+      />
       <Stats
         items={[
           ['Total free', `${step.stats.totalFree} KB`],
@@ -63,9 +70,9 @@ function Compare({ traces, selected, onSelect }) {
                 {failures === 0 ? 'everything placed' : `${failures} failed`}
               </Badge>
               <span>{externalFragmentation} KB fragmented, largest hole {largestHole} KB</span>
-              <button className="link" onClick={() => onSelect(trace)}>Show steps</button>
+              <button className="link" onClick={() => onSelect(trace.algorithm)}>Show steps</button>
             </div>
-            <MemoryMap blocks={trace.steps[trace.steps.length - 1].blocks} colour={colourOf(trace)} />
+            <MemoryMap size="small" blocks={trace.steps[trace.steps.length - 1].blocks} colour={colourOf(trace)} />
           </li>
         );
       })}

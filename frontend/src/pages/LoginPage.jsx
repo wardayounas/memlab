@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Logo from '../components/Logo.jsx';
+import { AllocationPreview } from '../components/Previews.jsx';
 import { useAuth } from '../utils/auth.jsx';
 
 export default function LoginPage() {
@@ -23,8 +24,13 @@ export default function LoginPage() {
 
   return (
     <main className="login">
-      <Logo />
-      <form className="panel" onSubmit={submit}>
+      <section className="pitch">
+        <Logo />
+        <h2>Watch memory being managed.</h2>
+        <p>Run an allocation, translation or page replacement workload and step through every decision the system makes.</p>
+        <AllocationPreview />
+      </section>
+      <form className="glass" onSubmit={submit}>
         <h1>{registering ? 'Create an account' : 'Log in'}</h1>
         {expired && !error && <p className="notice">Your session expired. Log in to continue.</p>}
 

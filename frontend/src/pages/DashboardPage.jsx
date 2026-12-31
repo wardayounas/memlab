@@ -1,44 +1,29 @@
-import { useEffect, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../utils/api';
+import { AllocationPreview, ReplacementPreview, TranslationPreview } from '../components/Previews.jsx';
 import { algorithmName, formatDate, MODULES, plural } from '../utils/labels';
+import { useScenarios } from '../utils/scenarios.jsx';
 
-const INTRO = {
-  allocation: 'Place processes in memory with First, Best, Worst or Next Fit and watch holes split and merge.',
-  paging: 'Follow a logical address through the TLB and page table to its physical address.',
-  replacement: 'Run a reference string through FIFO, LRU, Optimal or Clock and see every hit and fault.'
-};
+const CARDS = [
+  ['allocation', 'Place processes with First, Best, Worst or Next Fit and watch holes split and merge.', AllocationPreview],
+  ['paging', 'Follow a logical address through the TLB and page table.', TranslationPreview],
+  ['replacement', 'Run a reference string through FIFO, LRU, Optimal or Clock and see every hit and fault.', ReplacementPreview]
+];
 
 export default function DashboardPage() {
-  const [scenarios, setScenarios] = useState(null);
+  const { scenarios, error, remove } = useScenarios();
   const [confirming, setConfirming] = useState(null);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    api('GET', '/scenarios')
-      .then((data) => setScenarios(data.scenarios))
-      .catch((err) => setError(err.message));
-  }, []);
-
-  async function remove(id) {
-    setError('');
-    try {
-      await api('DELETE', `/scenarios/${id}`);
-      setScenarios(scenarios.filter((scenario) => scenario.id !== id));
-    } catch (err) {
-      setError(err.message);
-    }
-    setConfirming(null);
-  }
 
   return (
     <div className="dashboard">
-      <h1>Start an experiment</h1>
+      <h1>What do you want to run?</h1>
       <div className="starts">
-        {Object.entries(MODULES).map(([module, { title, path }]) => (
-          <Link key={module} to={path} className="panel start">
-            <h2>{title}</h2>
-            <p>{INTRO[module]}</p>
+        {CARDS.map(([module, text, Preview]) => (
+          <Link key={module} to={MODULES[module].path} className="glass start">
+            <h2>{MODULES[module].title}<ArrowRight aria-hidden="true" /></h2>
+            <p>{text}</p>
+            <Preview />
           </Link>
         ))}
       </div>
@@ -50,7 +35,7 @@ export default function DashboardPage() {
         <p className="empty">Nothing saved yet. Run a workload in any workspace and press Save to keep it here.</p>
       )}
       {scenarios?.length > 0 && (
-        <ul className="scenario-list panel">
+        <ul className="scenario-list glass">
           {scenarios.map(({ id, name, module, algorithm, runs, updated_at }) => (
             <li key={id}>
               <Link to={`${MODULES[module].path}?scenario=${id}`}>{name}</Link>
