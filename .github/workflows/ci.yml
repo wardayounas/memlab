@@ -61,3 +61,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait
+      - run: curl --fail localhost:8080/api/health
+      - if: failure()
+        run: docker compose logs
