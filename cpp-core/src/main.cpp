@@ -4,12 +4,16 @@
 #include "allocation.hpp"
 #include "input.hpp"
 #include "io.hpp"
+#include "paging.hpp"
+#include "replacement.hpp"
 
 const size_t INPUT_LIMIT = 256 * 1024;
 
 json simulate(const json& workload) {
     const std::string module = getText(workload, "module", 20);
     if (module == "allocation") return runAllocation(workload);
+    if (module == "paging") return runPaging(workload);
+    if (module == "replacement") return runReplacement(workload);
     throw InputError("Unknown module \"" + module + "\".");
 }
 

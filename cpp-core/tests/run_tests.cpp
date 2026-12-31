@@ -1,6 +1,8 @@
 #include <iostream>
 
 #include "allocation.hpp"
+#include "paging.hpp"
+#include "replacement.hpp"
 
 int checks = 0;
 int failed = 0;
@@ -118,6 +120,98 @@ void breaksTiesByLowestAddress() {
     }
 }
 
+json paging(int pageSize, int tlbSize, const std::vector<json>& pageTable, const std::vector<int>& addresses) {
+    return runPaging({{"pageSize", pageSize}, {"tlbSize", tlbSize}, {"pageTable", pageTable}, {"addresses", addresses}});
+}
+
+void translatesAddresses() {
+    const json trace = paging(1024, 2, {5, 2, nullptr, 7}, {0, 1023, 1024, 3172, 0, 2048, 4096});
+    const json& steps = trace["steps"];
+
+    CHECK(steps[0]["physicalAddress"] == 5120);
+    CHECK(steps[0]["tlb"] == "miss");
+    CHECK(steps[1]["physicalAddress"] == 6143);
+    CHECK(steps[1]["tlb"] == "hit");
+    CHECK(steps[2]["physicalAddress"] == 2048);
+    CHECK(steps[3]["physicalAddress"] == 7268);
+    CHECK(steps[4]["tlb"] == "miss");
+    CHECK(steps[5]["result"] == "invalid");
+    CHECK(steps[6]["result"] == "invalid");
+    CHECK(steps[6]["tlbEntries"].size() == 2);
+    CHECK(trace["summary"] == json({{"tlbHits", 1}, {"tlbMisses", 6}, {"invalid", 2}}));
+}
+
+void tlbEvictsTheLeastRecentlyUsedPage() {
+    const json trace = paging(16, 2, {1, 2, 3}, {0, 16, 0, 32, 0});
+    CHECK(trace["steps"][3]["tlbEntries"][1]["page"] == 2);
+    CHECK(trace["steps"][4]["tlb"] == "hit");
+}
+
+void handlesTheLargestPhysicalAddress() {
+    const json trace = paging(65536, 1, {65535}, {65535});
+    CHECK(trace["steps"][0]["physicalAddress"] == 4294967295);
+}
+
+void rejectsBadPagingInput() {
+    CHECK_REJECTED(paging(1000, 2, {1}, {0}));
+    CHECK_REJECTED(paging(1024, 0, {1}, {0}));
+    CHECK_REJECTED(paging(1024, 2, {-3}, {0}));
+    CHECK_REJECTED(paging(1024, 2, {1}, {-1}));
+    CHECK_REJECTED(paging(1024, 2, {}, {0}));
+}
+
+const std::vector<int> BELADY = {1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5};
+const std::vector<int> TEXTBOOK = {7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1};
+
+json replacement(const std::string& algorithm, int frames, const std::vector<int>& references) {
+    return runReplacement({{"algorithm", algorithm}, {"frames", frames}, {"references", references}});
+}
+
+int faults(const std::string& algorithm, int frames, const std::vector<int>& references) {
+    return replacement(algorithm, frames, references)["summary"]["faults"];
+}
+
+void fifoShowsBeladysAnomaly() {
+    CHECK(faults("fifo", 3, BELADY) == 9);
+    CHECK(faults("fifo", 4, BELADY) == 10);
+}
+
+void countsTextbookFaults() {
+    CHECK(faults("fifo", 3, TEXTBOOK) == 15);
+    CHECK(faults("lru", 3, TEXTBOOK) == 12);
+    CHECK(faults("optimal", 3, TEXTBOOK) == 9);
+    CHECK(faults("clock", 3, TEXTBOOK) == 14);
+}
+
+void optimalLooksAhead() {
+    const json trace = replacement("optimal", 3, {1, 2, 3, 4, 1, 2, 3});
+    CHECK(trace["steps"][3]["evicted"] == 3);
+    CHECK(trace["steps"][3]["frames"][2]["nextUse"] == nullptr);
+}
+
+void clockGivesASecondChance() {
+    const json trace = replacement("clock", 3, {1, 2, 3, 4, 2, 5});
+    CHECK(trace["steps"][3]["evicted"] == 1);
+    CHECK(trace["steps"][3]["hand"] == 1);
+    CHECK(trace["steps"][4]["frames"][1]["referenceBit"] == 1);
+    CHECK(trace["steps"][5]["evicted"] == 3);
+}
+
+void handlesRepeatedReferencesAndOneFrame() {
+    CHECK(faults("fifo", 3, {4, 4, 4, 4}) == 1);
+    CHECK(faults("lru", 1, {1, 2, 1, 2}) == 4);
+    CHECK(replacement("fifo", 3, {4, 4})["steps"][1]["frames"][1] == nullptr);
+}
+
+void rejectsBadReplacementInput() {
+    CHECK_REJECTED(replacement("random", 3, {1}));
+    CHECK_REJECTED(replacement("fifo", 0, {1}));
+    CHECK_REJECTED(replacement("fifo", 11, {1}));
+    CHECK_REJECTED(replacement("fifo", 3, {}));
+    CHECK_REJECTED(replacement("fifo", 3, {-1}));
+    CHECK_REJECTED(replacement("fifo", 3, std::vector<int>(501, 1)));
+}
+
 int main() {
     splitsAndMergesBlocks();
     reportsWhyAllocationFailed();
@@ -126,6 +220,16 @@ int main() {
     placesTheTextbookWorkload();
     nextFitWrapsAround();
     breaksTiesByLowestAddress();
+    translatesAddresses();
+    tlbEvictsTheLeastRecentlyUsedPage();
+    handlesTheLargestPhysicalAddress();
+    rejectsBadPagingInput();
+    fifoShowsBeladysAnomaly();
+    countsTextbookFaults();
+    optimalLooksAhead();
+    clockGivesASecondChance();
+    handlesRepeatedReferencesAndOneFrame();
+    rejectsBadReplacementInput();
 
     std::cout << checks - failed << " of " << checks << " checks passed\n";
     return failed == 0 ? 0 : 1;
