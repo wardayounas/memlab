@@ -35,7 +35,7 @@ export default function Shell() {
       <aside className={`sidebar glass ${open ? 'open' : ''}`}>
         <Logo />
         <nav className="menu" aria-label="Main">
-          <span className="menu-marker" style={{ transform: `translateY(${active * 100}%)` }} />
+          <span className="menu-marker" style={{ '--active': active }} />
           {LINKS.map(([path, title, Icon]) => (
             <Link key={path} to={path} aria-current={path === pathname ? 'page' : undefined}>
               <Icon aria-hidden="true" />

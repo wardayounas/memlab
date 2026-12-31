@@ -65,7 +65,7 @@ export default function LoginPage() {
           {registering ? 'Already have an account?' : 'New to MemLab?'}{' '}
           <button
             type="button"
-            className="link"
+            className="small"
             onClick={() => {
               setRegistering(!registering);
               setError('');

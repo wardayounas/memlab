@@ -76,9 +76,9 @@
   bottom: 4px;
   left: 4px;
   width: calc((100% - 8px) / var(--count));
-  background: linear-gradient(#fff, #f6faff);
+  background: linear-gradient(#3b78ff, #1652e6);
   border-radius: 99px;
-  box-shadow: 0 4px 12px -3px rgb(30 62 120 / 0.35);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.45), 0 5px 12px -4px rgb(29 92 240 / 0.6);
   transform: translateX(calc(var(--position) * 100%));
   transition: transform 0.4s var(--spring);
 }
@@ -86,18 +86,26 @@
 .segmented label {
   position: relative;
   display: block;
-  padding: 0.4375rem 0.5rem;
+  margin: 0 2px;
+  padding: 0.375rem 0.375rem;
+  background: rgb(255 255 255 / 0.75);
+  border: 1px solid var(--edge);
   border-radius: 99px;
-  color: var(--muted);
   text-align: center;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.2s;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.segmented label:hover,
+.segmented label:hover {
+  background: #fff;
+  border-color: var(--accent);
+}
+
 .segmented label:has(:checked) {
-  color: var(--ink);
+  background: none;
+  border-color: transparent;
+  color: #fff;
 }
 
 .setup {
@@ -132,7 +140,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.125rem 0;
+  padding: 0.25rem 0.25rem 0.25rem 0;
   border-bottom: 1px solid var(--line);
   animation: rise 0.35s var(--glide) backwards;
 }
@@ -140,10 +148,6 @@
 .operations button.icon {
   width: 2rem;
   height: 2rem;
-  background: none;
-  border: 0;
-  box-shadow: none;
-  color: var(--muted);
 }
 
 .operations button.icon:hover {
