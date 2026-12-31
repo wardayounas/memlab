@@ -1,16 +1,30 @@
-CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra
+CXX ?= g++
+CXXFLAGS ?= -O2
+CXXFLAGS += -std=c++17 -Wall -Wextra -Isrc -isystem third_party
 
-all: first_fit.exe best_fit.exe worst_fit.exe next_fit.exe
+BUILD = build
+SOURCES = $(filter-out src/main.cpp,$(wildcard src/*.cpp))
+OBJECTS = $(SOURCES:src/%.cpp=$(BUILD)/%.o)
 
-first_fit.exe: first_fit.cpp
-	$(CXX) $(CXXFLAGS) first_fit.cpp -o first_fit.exe
+all: $(BUILD)/memlab
 
-best_fit.exe: best_fit.cpp
-	$(CXX) $(CXXFLAGS) best_fit.cpp -o best_fit.exe
+$(BUILD)/memlab: $(BUILD)/main.o $(OBJECTS)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 
-worst_fit.exe: worst_fit.cpp
-	$(CXX) $(CXXFLAGS) worst_fit.cpp -o worst_fit.exe
+$(BUILD)/run_tests: tests/run_tests.cpp $(OBJECTS)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 
-next_fit.exe: next_fit.cpp
-	$(CXX) $(CXXFLAGS) next_fit.cpp -o next_fit.exe
+$(BUILD)/%.o: src/%.cpp $(wildcard src/*.hpp) | $(BUILD)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD):
+	mkdir -p $(BUILD)
+
+test: all $(BUILD)/run_tests
+	./$(BUILD)/run_tests
+	sh tests/cli.sh ./$(BUILD)/memlab
+
+clean:
+	rm -rf $(BUILD)
+
+.PHONY: all test clean
