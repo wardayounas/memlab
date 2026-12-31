@@ -8,6 +8,7 @@ import './styles/base.css';
 import './styles/shell.css';
 import './styles/workspace.css';
 import './styles/views.css';
+import './styles/phone.css';
 import App from './App.jsx';
 import { AuthProvider } from './utils/auth.jsx';
 

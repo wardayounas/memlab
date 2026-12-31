@@ -1,4 +1,5 @@
 import Badge from '../components/Badge.jsx';
+import Scroll from '../components/Scroll.jsx';
 import Stats from '../components/Stats.jsx';
 import Workspace from '../components/Workspace.jsx';
 
@@ -81,7 +82,7 @@ function View({ trace, workload, index }) {
           <SplitAddress title="Physical address" value={physicalAddress} parts={[['frame', frame], ['offset', offset]]} />
         )}
 
-        <div className="lookup">
+        <Scroll className="lookup">
           <table>
             <caption>TLB after this step {tlbBadge(step)}</caption>
             <thead><tr><th scope="col">Page</th><th scope="col">Frame</th><th scope="col">Last used</th></tr></thead>
@@ -94,9 +95,9 @@ function View({ trace, workload, index }) {
               {tlbEntries.length === 0 && <tr><td colSpan={3}>Empty</td></tr>}
             </tbody>
           </table>
-        </div>
+        </Scroll>
 
-        <div className="lookup">
+        <Scroll className="lookup">
           <table>
             <caption>Page table <span>{usedTable ? 'read' : 'not needed'}</span></caption>
             <thead><tr><th scope="col">Page</th><th scope="col">Frame</th></tr></thead>
@@ -108,7 +109,7 @@ function View({ trace, workload, index }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </Scroll>
       </div>
       <Stats
         items={[

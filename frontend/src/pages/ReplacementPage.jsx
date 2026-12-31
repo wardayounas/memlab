@@ -3,9 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import Badge from '../components/Badge.jsx';
 import EvictionOrder from '../components/EvictionOrder.jsx';
 import FrameSweep from '../components/FrameSweep.jsx';
+import Scroll from '../components/Scroll.jsx';
 import Stats from '../components/Stats.jsx';
 import Workspace from '../components/Workspace.jsx';
 import { algorithmName, plural } from '../utils/labels';
+import { usePhone } from '../utils/usePhone';
 
 const MAX_FILE = 20000;
 
@@ -59,13 +61,15 @@ function Form({ draft, onChange }) {
 
 function View({ trace, index, onSelect }) {
   const grid = useRef(null);
+  const phone = usePhone();
   const { steps, algorithm, frames } = trace;
   const step = steps[index];
 
   useEffect(() => {
     const cell = grid.current.querySelector('.current');
-    grid.current.scrollLeft = cell.offsetLeft - grid.current.clientWidth / 2;
-  }, [index, trace]);
+    if (phone) grid.current.scrollTop = cell.offsetTop - grid.current.clientHeight / 2;
+    else grid.current.scrollLeft = cell.offsetLeft - grid.current.clientWidth / 2;
+  }, [index, trace, phone]);
 
   const columnClass = (i) => (i === index ? 'current' : i > index ? 'later' : '');
 
@@ -84,7 +88,7 @@ function View({ trace, index, onSelect }) {
 
       <EvictionOrder algorithm={algorithm} steps={steps} index={index} />
 
-      <div className="scroll" ref={grid}>
+      <Scroll className="frame-scroll" ref={grid}>
         <table className="frame-grid">
           <thead>
             <tr>
@@ -117,7 +121,7 @@ function View({ trace, index, onSelect }) {
             </tr>
           </tbody>
         </table>
-      </div>
+      </Scroll>
 
       <Stats
         items={[

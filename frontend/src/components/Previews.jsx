@@ -41,7 +41,7 @@ export function AllocationPreview() {
   return (
     <div className="preview" aria-hidden="true">
       <p>P4 needs 180 KB. {placed ? 'It goes in the smallest hole that is big enough.' : 'Best Fit checks every free hole.'}</p>
-      <MemoryMap blocks={placed ? PLACED : SEARCH} notes={placed ? undefined : NOTES} colour={(name) => COLOURS[name]} />
+      <MemoryMap size="preview" blocks={placed ? PLACED : SEARCH} notes={placed ? undefined : NOTES} colour={(name) => COLOURS[name]} />
     </div>
   );
 }

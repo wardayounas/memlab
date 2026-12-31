@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { useState } from 'react';
 import { parseOperation } from '../utils/drafts';
+import Scroll from './Scroll.jsx';
 import Segmented from './Segmented.jsx';
 
 export default function AllocationForm({ draft, onChange }) {
@@ -45,22 +46,24 @@ export default function AllocationForm({ draft, onChange }) {
 
       <div className="field">
         <h2>Operations</h2>
-        <ol className="operations">
-          {operations.map((operation, i) => (
-            <li key={i}>
-              <span>
-                {operation.type === 'free' ? `Free ${operation.process}` : `Allocate ${operation.process}, ${operation.size} KB`}
-              </span>
-              <button
-                className="icon"
-                aria-label={`Remove operation ${i + 1}`}
-                onClick={() => onChange({ operations: operations.filter((_, j) => j !== i) })}
-              >
-                <X />
-              </button>
-            </li>
-          ))}
-        </ol>
+        <Scroll className="operations">
+          <ol>
+            {operations.map((operation, i) => (
+              <li key={i}>
+                <span>
+                  {operation.type === 'free' ? `Free ${operation.process}` : `Allocate ${operation.process}, ${operation.size} KB`}
+                </span>
+                <button
+                  className="icon"
+                  aria-label={`Remove operation ${i + 1}`}
+                  onClick={() => onChange({ operations: operations.filter((_, j) => j !== i) })}
+                >
+                  <X />
+                </button>
+              </li>
+            ))}
+          </ol>
+        </Scroll>
         <form className="add-operation" onSubmit={add}>
           <select aria-label="Operation" value={entry.type} onChange={(event) => setEntry({ ...entry, type: event.target.value })}>
             <option value="allocate">Allocate</option>

@@ -1,6 +1,8 @@
+import Scroll from './Scroll.jsx';
+
 export default function StepTable({ steps, index, columns, onSelect }) {
   return (
-    <div className="scroll">
+    <Scroll>
       <table className="steps">
         <thead>
           <tr>
@@ -19,6 +21,6 @@ export default function StepTable({ steps, index, columns, onSelect }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </Scroll>
   );
 }

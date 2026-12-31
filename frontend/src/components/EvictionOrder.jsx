@@ -1,9 +1,12 @@
+import Scroll from './Scroll.jsx';
+
 const ORDER = {
   fifo: ['Queue, oldest page first', (frame) => frame.loadedAt],
   lru: ['Least recently used page first', (frame) => frame.lastUsed],
   optimal: ['Page needed furthest in the future first', (frame) => (frame.nextUse ? -frame.nextUse : -Infinity)]
 };
 const RADIUS = 78;
+const PER_ROW = 5;
 
 function ClockDial({ steps, index }) {
   const { frames, hand, slot } = steps[index];
@@ -53,20 +56,24 @@ export default function EvictionOrder({ algorithm, steps, index }) {
   return (
     <div className="eviction">
       <h3>{title}</h3>
-      <div className="scroll">
-        <ol className="queue" style={{ '--count': frames.length }}>
+      <Scroll>
+        <ol className="queue" style={{ '--count': frames.length, '--rows': Math.ceil(frames.length / PER_ROW) }}>
           {inMemory.map((frame) => {
             const place = queue.indexOf(frame);
             const next = place === 0 && inMemory.length === frames.length;
             return (
-              <li key={frame.page} className={next ? 'next' : ''} style={{ '--place': place }}>
+              <li
+                key={frame.page}
+                className={next ? 'next' : ''}
+                style={{ '--place': place, '--column': place % PER_ROW, '--row': Math.floor(place / PER_ROW) }}
+              >
                 <b>{frame.page}</b>
                 {next && <span>next out</span>}
               </li>
             );
           })}
         </ol>
-      </div>
+      </Scroll>
     </div>
   );
 }

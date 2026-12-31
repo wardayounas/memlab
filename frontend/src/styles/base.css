@@ -259,29 +259,77 @@ label:has(input.sr-only:focus-visible) {
   background: var(--notice-wash);
 }
 
-@property --fade-left {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --fade-right {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
 .scroll {
-  overflow-x: auto;
-  mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
-  animation: edges linear;
-  animation-timeline: scroll(self inline);
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
 }
 
-@keyframes edges {
-  0% { --fade-left: 0px; --fade-right: 48px; }
-  8%, 92% { --fade-left: 48px; --fade-right: 48px; }
-  100% { --fade-left: 48px; --fade-right: 0px; }
+.scroll-box {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.edge {
+  --to: right;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  background: linear-gradient(to var(--to), transparent, rgb(248 251 255 / 0.85));
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to var(--to), transparent, #000 65%);
+  mask-image: linear-gradient(to var(--to), transparent, #000 65%);
+  pointer-events: none;
+  animation: enter 0.3s;
+}
+
+.edge.left {
+  --to: left;
+  right: auto;
+  width: 3.5rem;
+  justify-items: start;
+}
+
+.edge.right {
+  left: auto;
+  width: 3.5rem;
+  justify-items: end;
+}
+
+.edge.up {
+  --to: top;
+  bottom: auto;
+  height: 3rem;
+  align-items: start;
+}
+
+.edge.down {
+  --to: bottom;
+  top: auto;
+  height: 3rem;
+  align-items: end;
+}
+
+.edge button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  color: var(--accent);
+  pointer-events: auto;
+}
+
+.edge svg {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .badge {
@@ -325,6 +373,12 @@ label:has(input.sr-only:focus-visible) {
   from {
     opacity: 0;
     transform: translateY(18px);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
   }
 }
 

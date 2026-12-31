@@ -5,6 +5,7 @@ import { useAuth } from '../utils/auth.jsx';
 import { algorithmName, MODULES, plural } from '../utils/labels';
 import { useScenarios } from '../utils/scenarios.jsx';
 import Logo from './Logo.jsx';
+import Scroll from './Scroll.jsx';
 
 const LINKS = [
   ['/', 'Dashboard', LayoutGrid],
@@ -47,19 +48,21 @@ export default function Shell() {
         <nav className="tracked" aria-label="Saved scenarios">
           <h2>Saved scenarios</h2>
           {scenarios?.length === 0 && <p>Saved workloads show up here.</p>}
-          <ul>
-            {scenarios?.map(({ id, name, module, algorithm, runs }) => {
-              const to = `${MODULES[module].path}?scenario=${id}`;
-              return (
-                <li key={id}>
-                  <Link to={to} aria-current={pathname + search === to ? 'page' : undefined}>
-                    <span>{name}</span>
-                    <small>{[algorithmName(module, algorithm), plural(runs, 'run')].filter(Boolean).join(', ')}</small>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <Scroll>
+            <ul>
+              {scenarios?.map(({ id, name, module, algorithm, runs }) => {
+                const to = `${MODULES[module].path}?scenario=${id}`;
+                return (
+                  <li key={id}>
+                    <Link to={to} aria-current={pathname + search === to ? 'page' : undefined}>
+                      <span>{name}</span>
+                      <small>{[algorithmName(module, algorithm), plural(runs, 'run')].filter(Boolean).join(', ')}</small>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </Scroll>
         </nav>
 
         <div className="account">

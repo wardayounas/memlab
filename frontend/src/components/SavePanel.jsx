@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { algorithmName, formatDate, summarise } from '../utils/labels';
+import Scroll from './Scroll.jsx';
 
 export default function SavePanel({ module, scenario, runs, busy, onSave, onNew, onOpenRun }) {
   const [name, setName] = useState(scenario?.name ?? '');
@@ -22,16 +23,18 @@ export default function SavePanel({ module, scenario, runs, busy, onSave, onNew,
       {scenario && (
         <>
           <h2>Saved runs</h2>
-          <ul className="runs">
-            {runs.map((run) => (
-              <li key={run.id}>
-                <button disabled={Boolean(busy)} onClick={() => onOpenRun(run.id)}>
-                  {[algorithmName(module, run.algorithm), summarise(module, run.summary)].filter(Boolean).join(': ')}
-                  <time dateTime={run.created_at}>{formatDate(run.created_at)}</time>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <Scroll className="runs">
+            <ul>
+              {runs.map((run) => (
+                <li key={run.id}>
+                  <button disabled={Boolean(busy)} onClick={() => onOpenRun(run.id)}>
+                    {[algorithmName(module, run.algorithm), summarise(module, run.summary)].filter(Boolean).join(': ')}
+                    <time dateTime={run.created_at}>{formatDate(run.created_at)}</time>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Scroll>
           <button onClick={onNew}>Continue as a new scenario</button>
         </>
       )}

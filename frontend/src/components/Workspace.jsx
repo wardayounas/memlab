@@ -5,6 +5,8 @@ import { drafts } from '../utils/drafts';
 import { examples } from '../utils/examples';
 import { ALGORITHMS, MODULES } from '../utils/labels';
 import { useScenarios } from '../utils/scenarios.jsx';
+import { usePhone } from '../utils/usePhone';
+import PhoneTabs from './PhoneTabs.jsx';
 import SavePanel from './SavePanel.jsx';
 import Segmented from './Segmented.jsx';
 import StepPlayer from './StepPlayer.jsx';
@@ -25,6 +27,8 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
   const [comparison, setComparison] = useState(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const [tab, setTab] = useState('result');
+  const phone = usePhone();
   const stage = useRef(null);
 
   function show(workload, trace) {
@@ -40,6 +44,7 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
       await work();
     } catch (err) {
       setError(err.message);
+      setTab('setup');
     } finally {
       setBusy('');
     }
@@ -52,6 +57,7 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
       setComparison(null);
       show(workload, trace);
       setPlaying(play);
+      setTab('result');
     });
 
   function openExample(name) {
@@ -65,6 +71,7 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
     setDraft(toDraft(run.workload));
     setComparison(null);
     show(run.workload, run.trace);
+    setTab('result');
   }
 
   async function loadScenario(id) {
@@ -88,6 +95,10 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
       if (data.runs[0]) await openRun(scenarioId, data.runs[0].id);
     });
   }, [scenarioId]);
+
+  useEffect(() => {
+    if (phone) window.scrollTo(0, 0);
+  }, [tab]);
 
   function run() {
     simulate(draft, true);
@@ -130,8 +141,19 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
       setParams({ scenario: id }, { replace: true });
     });
 
+  function openTab(name) {
+    setTab(name);
+    if (name === 'compare' && !comparison) compare();
+  }
+
+  function openStep(i) {
+    setIndex(i);
+    setTab('result');
+  }
+
   function showSteps(algorithm) {
     chooseAlgorithm(algorithm);
+    setTab('result');
     stage.current.scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -146,9 +168,10 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
 
   const trace = result?.trace;
   const step = trace?.steps[index];
+  const part = (name, classes) => `${classes} ${tab === name ? '' : 'parked'}`;
 
   return (
-    <div className="workspace">
+    <div className="workspace" data-tab={tab}>
       <header className="workspace-head">
         <h1>{scenario?.name ?? MODULES[module].title}</h1>
         <div className="chips" aria-label="Examples">
@@ -164,7 +187,7 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
           <div className="glass empty-stage" role="status">{busy ? 'Loading…' : 'Press Run to see each step.'}</div>
         )}
         {trace && (
-          <section className="glass simulation" aria-label="Simulation">
+          <section className={part('result', 'glass simulation')} aria-label="Simulation">
             {ALGORITHMS[module] && (
               <Segmented label="Algorithm" options={ALGORITHMS[module]} value={trace.algorithm} onChange={chooseAlgorithm} />
             )}
@@ -183,7 +206,7 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
           </section>
         )}
         {trace && Compare && (
-          <section className="glass" aria-label="Comparison">
+          <section className={part('compare', 'glass')} aria-label="Comparison">
             <div className="section-head">
               <h2>Same workload, every algorithm</h2>
               <button onClick={compare} disabled={Boolean(busy)}>{busy === 'compare' ? 'Comparing…' : 'Compare'}</button>
@@ -194,14 +217,14 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
           </section>
         )}
         {trace && (
-          <section className="glass" aria-label="All steps">
+          <section className={part('steps', 'glass')} aria-label="All steps">
             <h2>All steps</h2>
-            <StepTable steps={trace.steps} index={index} columns={columns} onSelect={setIndex} />
+            <StepTable steps={trace.steps} index={index} columns={columns} onSelect={openStep} />
           </section>
         )}
       </div>
 
-      <section className="setup glass" aria-label="Workload">
+      <section className={part('setup', 'setup glass')} aria-label="Workload">
         <Form draft={draft} onChange={(fields) => setDraft({ ...draft, ...fields })} />
         <button className="primary" onClick={run} disabled={Boolean(busy)}>{busy === 'run' ? 'Running…' : 'Run'}</button>
         {error && <p className="error" role="alert">{error}</p>}
@@ -216,6 +239,8 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
           onOpenRun={(runId) => attempt('load', () => openRun(scenario.id, runId))}
         />
       </section>
+
+      <PhoneTabs tabs={['setup', 'result', ...(Compare ? ['compare'] : []), 'steps']} active={tab} onChange={openTab} />
     </div>
   );
 }
