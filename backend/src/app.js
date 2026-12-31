@@ -1,25 +1,21 @@
 const express = require("express");
-const cors = require("cors");
-const healthRoutes = require("./routes/healthRoutes");
-const algorithmRoutes = require("./routes/algorithmRoutes");
-const authRoutes = require("./routes/authRoutes");
-const simulationRoutes = require("./routes/simulationRoutes");
+const helmet = require("helmet");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
+const authRoutes = require("./routes/authRoutes");
+const healthRoutes = require("./routes/healthRoutes");
+const scenarioRoutes = require("./routes/scenarioRoutes");
+const simulationRoutes = require("./routes/simulationRoutes");
 
 const app = express();
 
-app.use(cors({
-  origin: process.env.CLIENT_ORIGIN || "http://localhost:5173"
-}));
-app.use(express.json({ limit: "1mb" }));
+app.set("trust proxy", 1);
+app.use(helmet());
+app.use(express.json({ limit: "100kb" }));
 
-app.get("/", (req, res) => {
-  res.json({ message: "Welcome to the MemLab API." });
-});
 app.use("/api/health", healthRoutes);
-app.use("/api/algorithms", algorithmRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/simulations", simulationRoutes);
+app.use("/api/scenarios", scenarioRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

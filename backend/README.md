@@ -1,47 +1,63 @@
-# MemLab Backend (Sprint 2)
+# MemLab API
 
-This folder contains the initial Express REST API for MemLab.
+Express API that checks requests, runs the C++ engine and stores results in PostgreSQL. It contains no memory-management logic of its own.
 
-## Requirements
-- Node.js 20 or newer
-- PostgreSQL 14 or newer
+## Run it without Docker
 
-## Setup
-1. Open a terminal in this `backend` folder.
-2. Run `npm install`.
-3. Copy `.env.example` to `.env`.
-4. Update `DATABASE_URL` and set a long random `JWT_SECRET`.
-5. Create a PostgreSQL database named `memlab`.
-6. Run `database/schema.sql` in that database.
-7. Run `npm run dev`.
+Needs Node.js 22 or newer, PostgreSQL and a built engine (`make -C ../cpp-core`).
 
-The API starts at `http://localhost:5000`.
+```bash
+npm install
+cp .env.example .env
+npm run migrate
+npm run seed
+npm run dev
+```
+
+## Settings
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `JWT_SECRET` | Signs login tokens. If it is missing, a random one is used and restarting the API logs everyone out |
+| `DEMO_PASSWORD` | Password of the demo account. If it is missing, no demo account is created |
+| `PORT` | Defaults to 4000 |
+| `CORE_PATH` | Engine binary, defaults to `../cpp-core/build/memlab` |
+| `CORE_TIMEOUT_MS` | Time limit for one simulation, defaults to 5000 |
 
 ## Endpoints
-- `GET /` - API welcome message
-- `GET /api/health` - health check
-- `POST /api/algorithms/run` - run a memory allocation algorithm
-- `POST /api/auth/register` - register a user
-- `POST /api/auth/login` - log in and receive a JWT
-- `POST /api/simulations` - save a simulation (JWT required)
-- `GET /api/simulations` - list the signed-in user's simulations (JWT required)
-- `GET /api/simulations/:id` - get one of the signed-in user's simulations (JWT required)
 
-## Example algorithm request
-Send JSON to `POST /api/algorithms/run`:
+Everything except health, register and login needs an `Authorization: Bearer <token>` header.
 
-{
-  "algorithm": "first_fit",
-  "blocks": [100, 500, 200, 300, 600],
-  "processes": [212, 417, 112, 426]
-}
+| Method and path | Body | Result |
+|---|---|---|
+| `GET /api/health` | | State of the database and the engine |
+| `POST /api/auth/register` | `name, email, password` | Token and user |
+| `POST /api/auth/login` | `email, password` | Token and user |
+| `GET /api/auth/me` | | Signed-in user |
+| `POST /api/simulations` | `workload` | Trace, not stored |
+| `POST /api/simulations/compare` | `workload` | One trace per algorithm |
+| `POST /api/simulations/sweep` | `workload` | Faults for each frame count |
+| `GET /api/scenarios` | | Your scenarios |
+| `POST /api/scenarios` | `name, workload` | New scenario |
+| `GET /api/scenarios/:id` | | Scenario and its runs |
+| `PUT /api/scenarios/:id` | `name, workload` | Updated scenario |
+| `DELETE /api/scenarios/:id` | | Removes the scenario and its runs |
+| `POST /api/scenarios/:id/runs` | | Runs the stored workload and saves the trace |
+| `GET /api/scenarios/:id/runs/:runId` | | One saved trace |
 
-Supported algorithm values: `first_fit`, `best_fit`, `worst_fit`, `next_fit`.
+Workload examples are in `tests/samples`. Errors are always `{ "error": "message" }`.
+
+| Status | Meaning |
+|---|---|
+| 400 | The request is malformed |
+| 401 | Not logged in, or the session expired |
+| 404 | Not found, or it belongs to someone else |
+| 422 | The engine rejected the workload |
+| 429 | Too many requests |
+| 503 | The engine is not available |
+| 504 | The engine ran past its time limit |
 
 ## Tests
-Run `npm test` to execute the algorithm unit tests.
 
-## Important notes
-- Never commit your real `.env` file or database password.
-- The algorithm endpoint currently uses a JavaScript implementation of the four algorithms so the API can be tested independently. Connecting the API to the existing C++ executables is a later integration task.
-- This is a development starter. Before public deployment, add rate limiting, stronger validation, HTTPS, and production secrets management.
+`npm test` needs `DATABASE_URL` and a built engine. It uses the real database and binary.

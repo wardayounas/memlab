@@ -18,3 +18,30 @@ jobs:
         run: make clean test
         env:
           CXXFLAGS: -O1 -g -fsanitize=address,undefined
+
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: memlab
+          POSTGRES_PASSWORD: memlab
+          POSTGRES_DB: memlab
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://memlab:memlab@localhost:5432/memlab
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: make -C ../cpp-core
+      - run: npm ci
+      - run: npm test

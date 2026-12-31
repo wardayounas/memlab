@@ -1,48 +1,31 @@
-const pool = require("../config/db");
-const { runAllocation } = require("../utils/algorithms");
+const runCore = require("../utils/runCore");
+const { ALGORITHMS, MAX_FRAMES } = require("../utils/schemas");
 
-async function createSimulation(req, res, next) {
-  try {
-    const { algorithm, blocks, processes } = req.body || {};
-    const result = runAllocation(algorithm, blocks, processes);
-    const saved = await pool.query(
-      `INSERT INTO simulation_runs (user_id, algorithm, input_data, result_data)
-       VALUES ($1, $2, $3, $4)
-       RETURNING id, algorithm, input_data, result_data, created_at`,
-      [req.user.id, algorithm, JSON.stringify({ blocks, processes }), JSON.stringify(result)]
-    );
-    res.status(201).json({ simulation: saved.rows[0] });
-  } catch (error) {
-    if (!error.status) error.status = 400;
-    next(error);
-  }
+async function simulate(req, res) {
+  res.json({ trace: await runCore(req.body.workload) });
 }
 
-async function listSimulations(req, res, next) {
-  try {
-    const result = await pool.query(
-      `SELECT id, algorithm, input_data, result_data, created_at
-       FROM simulation_runs WHERE user_id = $1 ORDER BY created_at DESC`,
-      [req.user.id]
-    );
-    res.json({ simulations: result.rows });
-  } catch (error) {
-    next(error);
-  }
+async function compare(req, res) {
+  const { workload } = req.body;
+  const traces = await Promise.all(
+    ALGORITHMS[workload.module].map((algorithm) => runCore({ ...workload, algorithm }))
+  );
+  res.json({ traces });
 }
 
-async function getSimulation(req, res, next) {
-  try {
-    const result = await pool.query(
-      `SELECT id, algorithm, input_data, result_data, created_at
-       FROM simulation_runs WHERE id = $1 AND user_id = $2`,
-      [req.params.id, req.user.id]
-    );
-    if (!result.rows[0]) return res.status(404).json({ error: "Simulation not found." });
-    res.json({ simulation: result.rows[0] });
-  } catch (error) {
-    next(error);
-  }
+async function sweep(req, res) {
+  const { workload } = req.body;
+  const pages = new Set(workload.references).size;
+  const counts = Array.from({ length: Math.min(pages + 1, MAX_FRAMES) }, (_, i) => i + 1);
+  const traces = await Promise.all(counts.map((frames) => runCore({ ...workload, frames })));
+
+  res.json({
+    points: traces.map((trace, i) => ({
+      frames: trace.frames,
+      faults: trace.summary.faults,
+      anomaly: i > 0 && trace.summary.faults > traces[i - 1].summary.faults,
+    })),
+  });
 }
 
-module.exports = { createSimulation, listSimulations, getSimulation };
+module.exports = { simulate, compare, sweep };
