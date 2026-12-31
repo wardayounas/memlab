@@ -168,11 +168,6 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
             {ALGORITHMS[module] && (
               <Segmented label="Algorithm" options={ALGORITHMS[module]} value={trace.algorithm} onChange={chooseAlgorithm} />
             )}
-            {changed && <p className="notice">The workload has changed. Press Run to update this result.</p>}
-            <p className="explanation" aria-live="polite">
-              <span key={`${trace.algorithm}-${index}`}>{step.explanation}</span>
-            </p>
-            <View trace={trace} workload={result.workload} index={index} onSelect={setIndex} />
             <StepPlayer
               count={trace.steps.length}
               index={index}
@@ -180,6 +175,11 @@ export default function Workspace({ module, Form, View, Compare, columns }) {
               onPlaying={setPlaying}
               onChange={setIndex}
             />
+            {changed && <p className="notice">The workload has changed. Press Run to update this result.</p>}
+            <p className="explanation" aria-live="polite">
+              <span key={`${trace.algorithm}-${index}`}>{step.explanation}</span>
+            </p>
+            <View trace={trace} workload={result.workload} index={index} onSelect={setIndex} />
           </section>
         )}
         {trace && Compare && (

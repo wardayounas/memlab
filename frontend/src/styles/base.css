@@ -5,8 +5,8 @@
   --line: rgb(16 24 40 / 0.1);
   --field: #8494a8;
   --solid: #f8fbff;
-  --glass: linear-gradient(rgb(255 255 255 / 0.76), rgb(255 255 255 / 0.56));
-  --well: rgb(255 255 255 / 0.6);
+  --glass: linear-gradient(rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.64));
+  --well: rgb(255 255 255 / 0.75);
   --accent: #1d5cf0;
   --accent-wash: #dbe7ff;
   --good: #0a6b3d;
@@ -14,14 +14,14 @@
   --bad: #b3261e;
   --bad-wash: #ffe1dd;
   --notice-wash: #fff0c7;
-  --colour-1: #f47230;
-  --colour-2: #00b894;
-  --colour-3: #f2a600;
-  --colour-4: #ee7fac;
-  --colour-5: #008a17;
-  --colour-6: #6a4ce2;
-  --colour-7: #ec4647;
-  --colour-8: #257de0;
+  --colour-1: #6d3fe0;
+  --colour-2: #d1490b;
+  --colour-3: #0a7ea4;
+  --colour-4: #cf2470;
+  --colour-5: #4d7c0f;
+  --colour-6: #1d5cf0;
+  --colour-7: #b45309;
+  --colour-8: #00805a;
   --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
   --glide: cubic-bezier(0.2, 0.8, 0.2, 1);
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
@@ -35,6 +35,14 @@ body {
   margin: 0;
   color: var(--ink);
   font: 400 1rem/1.5 'Instrument Sans Variable', system-ui, sans-serif;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#8ec1ff, #c5dfff 20rem, #edf4ff 42rem);
 }
 
 h1,
@@ -150,10 +158,10 @@ label textarea {
 
 button {
   padding: 0.5625rem 1rem;
-  background: linear-gradient(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.6));
-  border: 1px solid rgb(16 24 40 / 0.14);
+  background: linear-gradient(#fff, #eef4fd);
+  border: 1px solid #b9c7da;
   border-radius: 99px;
-  box-shadow: inset 0 1px #fff, 0 2px 6px rgb(30 62 120 / 0.1);
+  box-shadow: inset 0 1px #fff, 0 2px 5px rgb(30 62 120 / 0.16);
   font-weight: 500;
   cursor: pointer;
   transition: transform 0.25s var(--spring), box-shadow 0.25s, background 0.25s;
@@ -189,6 +197,11 @@ button.danger {
   border-color: var(--bad);
   box-shadow: none;
   color: #fff;
+}
+
+button.small {
+  padding: 0.25rem 0.8125rem;
+  font-size: 0.9375rem;
 }
 
 button.link {
@@ -264,8 +277,29 @@ label:has(input.sr-only:focus-visible) {
   background: var(--notice-wash);
 }
 
+@property --fade-left {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-right {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 .scroll {
   overflow-x: auto;
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+  animation: edges linear;
+  animation-timeline: scroll(self inline);
+}
+
+@keyframes edges {
+  0% { --fade-left: 0px; --fade-right: 48px; }
+  8%, 92% { --fade-left: 48px; --fade-right: 48px; }
+  100% { --fade-left: 48px; --fade-right: 0px; }
 }
 
 .badge {
@@ -303,7 +337,7 @@ label:has(input.sr-only:focus-visible) {
 .colour-6 { --colour: var(--colour-6); }
 .colour-7 { --colour: var(--colour-7); }
 .colour-8 { --colour: var(--colour-8); }
-.system { --colour: #7c8ca2; }
+.system { --colour: #2b3445; }
 
 @keyframes rise {
   from {

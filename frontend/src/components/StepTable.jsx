@@ -12,8 +12,8 @@ export default function StepTable({ steps, index, columns, onSelect }) {
         <tbody>
           {steps.map((step, i) => (
             <tr key={step.step} className={i === index ? 'current' : ''} aria-current={i === index ? 'step' : undefined}>
-              <td><button className="link" aria-label={`Go to step ${step.step}`} onClick={() => onSelect(i)}>{step.step}</button></td>
-              {columns.map(({ title, value }) => <td key={title}>{value(step)}</td>)}
+              <td><button className="small" aria-label={`Go to step ${step.step}`} onClick={() => onSelect(i)}>{step.step}</button></td>
+              {columns.map(({ title, value }) => <td key={title} data-label={title}>{value(step)}</td>)}
               <td className="why">{step.explanation}</td>
             </tr>
           ))}

@@ -18,9 +18,16 @@
   height: var(--height);
 }
 
+.memory-pair {
+  display: grid;
+  gap: 1rem;
+}
+
 .block {
   position: absolute;
   top: 0;
+  left: var(--start);
+  width: var(--size);
   height: var(--height);
   padding: 0 1.5px;
   container-type: inline-size;
@@ -33,13 +40,10 @@
   align-content: center;
   height: 100%;
   overflow: hidden;
-  background: linear-gradient(
-    color-mix(in oklab, var(--colour) 48%, white),
-    color-mix(in oklab, var(--colour) 62%, white)
-  );
-  border: 1px solid color-mix(in oklab, var(--colour) 75%, white);
-  border-radius: 12px;
-  box-shadow: inset 0 1px rgb(255 255 255 / 0.8), 0 6px 14px -8px var(--colour);
+  background: var(--colour);
+  border-radius: 10px;
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.35), 0 8px 16px -10px var(--colour);
+  color: #fff;
   line-height: 1.3;
   transition: transform 0.3s var(--spring);
   animation: drop 0.55s var(--spring);
@@ -50,7 +54,7 @@
 }
 
 .block.hole .block-body {
-  background: rgb(255 255 255 / 0.4);
+  background: #fff;
   border: 1.5px dashed var(--field);
   box-shadow: none;
   color: var(--muted);
@@ -58,7 +62,8 @@
 }
 
 .block.active .block-body {
-  border: 2px solid var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
 }
 
 .block-body b {
@@ -127,6 +132,7 @@
 .cursor {
   position: absolute;
   top: -6px;
+  left: var(--start);
   height: calc(var(--height) + 6px);
   border-left: 2px solid var(--ink);
 }
@@ -221,14 +227,15 @@
   display: grid;
   min-width: 4.75rem;
   padding: 0.4375rem 0.75rem;
-  background: color-mix(in oklab, var(--colour-3) 28%, white);
+  background: var(--colour-2);
   border-radius: 10px;
+  color: #fff;
   animation: drop 0.5s var(--spring) backwards;
 }
 
 .address-parts .page,
 .address-parts .frame {
-  background: color-mix(in oklab, var(--colour-8) 26%, white);
+  background: var(--colour-1);
 }
 
 .address-parts .offset {
@@ -323,10 +330,123 @@
   line-height: 2.7rem;
 }
 
-.frames em {
-  color: var(--accent);
-  font-style: normal;
+.eviction {
+  padding: 1rem;
+  background: var(--well);
+  border-radius: 18px;
+}
+
+.eviction h3 {
+  margin-bottom: 0.625rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.eviction.clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.eviction.clock > div {
+  flex: 1 1 14rem;
+}
+
+.queue {
+  position: relative;
+  width: calc(var(--count) * 5.5rem);
+  height: 4.75rem;
+}
+
+.queue li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  width: 5rem;
+  transform: translateX(calc(var(--place) * 5.5rem));
+  transition: transform 0.6s var(--glide);
+  animation: enter 0.5s var(--glide) backwards;
+}
+
+.queue b {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 3rem;
+  background: var(--accent);
+  border-radius: 10px;
+  color: #fff;
+  font: 500 1.375rem var(--mono);
+  transition: background 0.3s;
+}
+
+.queue .next b {
+  background: var(--colour-2);
+}
+
+.queue span {
+  color: var(--colour-2);
+  font-size: 0.875rem;
   font-weight: 600;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+}
+
+.dial {
+  width: 13rem;
+}
+
+.dial-face {
+  fill: #fff;
+  stroke: #c9d6e8;
+  stroke-width: 2;
+}
+
+.dial-hand {
+  transition: transform 0.7s var(--glide);
+}
+
+.dial-hand line {
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.dial-frame {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 2;
+  transition: fill 0.4s;
+}
+
+.dial-frame.used {
+  fill: var(--accent);
+}
+
+.dial-frame.current {
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.dial text {
+  fill: var(--ink);
+  font: 500 17px var(--mono);
+  text-anchor: middle;
+}
+
+.dial text.used {
+  fill: #fff;
+}
+
+.scroll:has(.frame-grid) {
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-right)), transparent);
 }
 
 .frame-grid {
@@ -560,13 +680,12 @@
 }
 
 .start h2 svg {
-  width: 1.25rem;
-  color: var(--accent);
+  width: 1.125rem;
   transition: transform 0.35s var(--spring);
 }
 
 .start:hover h2 svg {
-  transform: translateX(5px);
+  transform: translateX(3px);
 }
 
 .start p,
@@ -575,111 +694,72 @@
   color: var(--muted);
 }
 
-.preview {
-  display: flex;
+.open {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 5rem;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.875rem;
+  background: var(--accent);
+  border-radius: 99px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.preview {
+  display: grid;
+  gap: 0.625rem;
   margin-top: 0.75rem;
 }
 
-.preview .tile {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  background: linear-gradient(
-    color-mix(in oklab, var(--colour) 48%, white),
-    color-mix(in oklab, var(--colour) 62%, white)
-  );
-  border: 1px solid color-mix(in oklab, var(--colour) 75%, white);
-  border-radius: 14px;
-  box-shadow: inset 0 1px rgb(255 255 255 / 0.8);
-  font-weight: 600;
-}
-
-.preview .gap {
-  height: 100%;
-  border: 1.5px dashed var(--field);
-  border-radius: 14px;
-}
-
-.preview .arriving {
-  animation: arrive 5s var(--glide) infinite;
-}
-
-@keyframes arrive {
-  0%, 12% {
-    opacity: 0;
-    transform: translateY(-2.5rem);
-  }
-  26%, 90% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.preview.address-preview {
-  gap: 0.5rem;
-  font-family: var(--mono);
-}
-
-.address-preview .tile {
-  height: 3.25rem;
-  padding: 0 0.875rem;
-}
-
-.address-preview svg {
-  flex: none;
-  width: 1.125rem;
-  color: var(--muted);
-}
-
-.address-preview b {
-  font-size: 1.25rem;
+.preview p {
+  color: var(--ink);
   font-weight: 500;
 }
 
-.preview.frame-preview {
-  gap: 0.625rem;
+.preview .frames {
+  grid-template-columns: repeat(3, 1fr);
 }
 
-.frame-preview .tile {
-  position: relative;
-  flex: 1;
-  overflow: hidden;
-  font: 500 1.75rem var(--mono);
+.preview .frames li {
+  min-height: 0;
 }
 
-.frame-preview .tile span {
-  grid-area: 1 / 1;
+.address-preview {
+  grid-template-columns: auto auto auto auto auto auto;
+  justify-content: start;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.frame-preview .old {
-  animation: swap-out 6s var(--glide) infinite;
+.address-preview span {
+  display: grid;
+  justify-items: center;
+  padding: 0.5rem 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
 }
 
-.frame-preview .new {
-  animation: swap-in 6s var(--glide) infinite;
+.address-preview b {
+  font: 500 1.25rem/1.3 var(--mono);
 }
 
-.frame-preview .tile:nth-child(2) span {
-  animation-delay: 1.2s;
+.address-preview .page,
+.address-preview .offset {
+  padding: 0.5rem 0.75rem;
+  background: var(--colour-1);
+  border-radius: 10px;
+  color: #fff;
 }
 
-@keyframes swap-out {
-  0%, 25% { transform: none; }
-  35%, 92% { transform: translateY(3.5rem); }
-  92.1% { transform: translateY(-3.5rem); }
-  100% { transform: none; }
+.address-preview .offset {
+  background: var(--colour-2);
 }
 
-@keyframes swap-in {
-  0%, 25% { transform: translateY(-3.5rem); }
-  35%, 92% { transform: none; }
-  100% { transform: translateY(3.5rem); }
+.address-preview svg {
+  width: 1.125rem;
+  color: var(--muted);
 }
 
 .scenario-list {
@@ -804,13 +884,65 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .memory {
-    padding-top: 0.5rem;
-    overflow-x: auto;
+  .memory-pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
   }
 
-  .memory-strip {
-    min-width: 42rem;
+  .memory-pair .memory .memory-strip {
+    height: 28rem;
+    margin-left: 2.5rem;
+  }
+
+  .memory-pair .block {
+    top: var(--start);
+    left: 0;
+    width: 100%;
+    height: var(--size);
+    padding: 1px 0;
+    container-type: size;
+    transition: top 0.6s var(--glide), height 0.6s var(--glide);
+  }
+
+  .memory-pair .block-start {
+    top: 1px;
+    right: calc(100% + 6px);
+    left: auto;
+  }
+
+  .memory-pair .cursor {
+    top: var(--start);
+    left: -4px;
+    width: calc(100% + 8px);
+    height: 0;
+    border-top: 2px solid var(--ink);
+    border-left: 0;
+  }
+
+  .memory-pair .cursor::before {
+    top: -7px;
+    left: -6px;
+    border-color: transparent transparent transparent var(--ink);
+  }
+
+  @container (max-height: 52px) {
+    .memory-pair .block-body {
+      grid-auto-flow: column;
+      justify-content: center;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .memory-pair .block-body em {
+      display: none;
+    }
+  }
+
+  @container (max-height: 18px) {
+    .memory-pair .block-body > *,
+    .memory-pair .block-start {
+      display: none;
+    }
   }
 }
 

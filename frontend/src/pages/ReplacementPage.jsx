@@ -1,6 +1,7 @@
 import { Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import Badge from '../components/Badge.jsx';
+import EvictionOrder from '../components/EvictionOrder.jsx';
 import FrameSweep from '../components/FrameSweep.jsx';
 import Stats from '../components/Stats.jsx';
 import Workspace from '../components/Workspace.jsx';
@@ -77,10 +78,11 @@ function View({ trace, index, onSelect }) {
             {frame ? <b key={frame.page}>{frame.page}</b> : <span className="vacant">empty</span>}
             <small>{frame && frameDetail[algorithm](frame)}</small>
             {step.slot === slot && step.evicted !== null && <small>replaced page {step.evicted}</small>}
-            {step.hand === slot && <em>clock hand</em>}
           </li>
         ))}
       </ul>
+
+      <EvictionOrder algorithm={algorithm} steps={steps} index={index} />
 
       <div className="scroll" ref={grid}>
         <table className="frame-grid">
@@ -148,7 +150,7 @@ function Compare({ traces, points, sweptWith, workload, selected, onSelect }) {
                   <b>{faults}</b>
                   {faults === fewest && <small>fewest</small>}
                 </td>
-                <td><button className="link" onClick={() => onSelect(trace.algorithm)}>Show steps</button></td>
+                <td><button className="small" onClick={() => onSelect(trace.algorithm)}>Show steps</button></td>
               </tr>
             );
           })}

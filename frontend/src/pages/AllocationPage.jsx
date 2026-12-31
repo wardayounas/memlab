@@ -28,21 +28,23 @@ function View({ trace, index }) {
 
   return (
     <>
-      <MemoryMap
-        key={`${trace.algorithm}-${index}`}
-        title="Before"
-        blocks={before.blocks}
-        colour={colour}
-        notes={notes}
-        cursor={trace.algorithm === 'next_fit' ? before.cursor ?? 0 : undefined}
-      />
-      <MemoryMap
-        title="After"
-        size="large"
-        blocks={step.blocks}
-        colour={colour}
-        active={step.result === 'allocated' || step.result === 'freed' ? step.start : undefined}
-      />
+      <div className="memory-pair">
+        <MemoryMap
+          key={`${trace.algorithm}-${index}`}
+          title="Before"
+          blocks={before.blocks}
+          colour={colour}
+          notes={notes}
+          cursor={trace.algorithm === 'next_fit' ? before.cursor ?? 0 : undefined}
+        />
+        <MemoryMap
+          title="After"
+          size="large"
+          blocks={step.blocks}
+          colour={colour}
+          active={step.result === 'allocated' || step.result === 'freed' ? step.start : undefined}
+        />
+      </div>
       <Stats
         items={[
           ['Total free', `${step.stats.totalFree} KB`],
@@ -70,7 +72,7 @@ function Compare({ traces, selected, onSelect }) {
                 {failures === 0 ? 'everything placed' : `${failures} failed`}
               </Badge>
               <span>{externalFragmentation} KB fragmented, largest hole {largestHole} KB</span>
-              <button className="link" onClick={() => onSelect(trace.algorithm)}>Show steps</button>
+              <button className="small" onClick={() => onSelect(trace.algorithm)}>Show steps</button>
             </div>
             <MemoryMap size="small" blocks={trace.steps[trace.steps.length - 1].blocks} colour={colourOf(trace)} />
           </li>

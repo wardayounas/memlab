@@ -25,14 +25,14 @@ export default function SavePanel({ module, scenario, runs, busy, onSave, onNew,
           <ul className="runs">
             {runs.map((run) => (
               <li key={run.id}>
-                <button className="link" disabled={Boolean(busy)} onClick={() => onOpenRun(run.id)}>
+                <button disabled={Boolean(busy)} onClick={() => onOpenRun(run.id)}>
                   {[algorithmName(module, run.algorithm), summarise(module, run.summary)].filter(Boolean).join(': ')}
+                  <time dateTime={run.created_at}>{formatDate(run.created_at)}</time>
                 </button>
-                <time dateTime={run.created_at}>{formatDate(run.created_at)}</time>
               </li>
             ))}
           </ul>
-          <button className="link" onClick={onNew}>Continue as a new scenario</button>
+          <button onClick={onNew}>Continue as a new scenario</button>
         </>
       )}
     </div>

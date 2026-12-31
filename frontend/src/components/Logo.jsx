@@ -1,8 +1,8 @@
 export default function Logo() {
   return (
     <span className="logo">
-      <span className="logo-blocks" aria-hidden="true"><i /><i /><i /></span>
-      MemLab
+      <img src="/favicon.svg" alt="" width="36" height="36" />
+      <span>Mem<b>Lab</b></span>
     </span>
   );
 }

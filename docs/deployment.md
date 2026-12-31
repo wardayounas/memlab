@@ -22,6 +22,24 @@ These steps put MemLab on a Linux server with HTTPS. Caddy requests and renews t
 
 To remove the public demo account, leave `DEMO_PASSWORD` empty before the first start.
 
+## Behind an existing web server
+
+If ports 80 and 443 are already taken, bind MemLab to the machine itself in `.env`:
+
+```bash
+SITE_ADDRESS=:80
+HTTP_PORT=127.0.0.1:8090
+HTTPS_PORT=127.0.0.1:8453
+```
+
+Then forward your domain to it. In Caddy:
+
+```
+memlab.example.com {
+	reverse_proxy 127.0.0.1:8090
+}
+```
+
 ## Update
 
 ```bash

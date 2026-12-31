@@ -1,5 +1,4 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import Backdrop from './components/Backdrop.jsx';
 import Shell from './components/Shell.jsx';
 import AllocationPage from './pages/AllocationPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
@@ -14,7 +13,6 @@ export default function App() {
 
   return (
     <>
-      <Backdrop />
       {loading && <p className="page-loading" role="status">Loading MemLab…</p>}
       {!loading && !user && <LoginPage />}
       {user && (

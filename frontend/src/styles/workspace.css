@@ -163,11 +163,20 @@
 
 .upload {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 0.5rem;
-  border-radius: 8px;
-  color: var(--accent);
+  padding: 0.5625rem 1rem;
+  background: rgb(255 255 255 / 0.6);
+  border: 1.5px dashed var(--field);
+  border-radius: 12px;
   cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.upload:hover {
+  background: var(--accent-wash);
+  border-color: var(--accent);
 }
 
 .upload svg {
@@ -201,10 +210,17 @@
   overflow-y: auto;
 }
 
+.runs button {
+  width: 100%;
+  border-radius: 12px;
+  text-align: left;
+}
+
 .runs time {
   display: block;
   color: var(--muted);
   font-size: 0.875rem;
+  font-weight: 400;
 }
 
 .section-head {
@@ -393,5 +409,45 @@ table {
   .explanation {
     min-height: 5.25rem;
     font-size: 1.125rem;
+  }
+
+  .steps thead {
+    display: none;
+  }
+
+  .steps tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 1rem;
+    padding: 0.75rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .steps td {
+    padding: 0;
+    border: 0;
+  }
+
+  .steps td:empty {
+    display: none;
+  }
+
+  .steps td[data-label]::before {
+    content: attr(data-label) ' ';
+    color: var(--muted);
+  }
+
+  .steps .why {
+    flex-basis: 100%;
+  }
+
+  .steps tbody .current {
+    background: var(--accent-wash);
+  }
+
+  .steps tbody .current td {
+    background: none;
   }
 }

@@ -21,7 +21,7 @@ export default function DashboardPage() {
       <div className="starts">
         {CARDS.map(([module, text, Preview]) => (
           <Link key={module} to={MODULES[module].path} className="glass start">
-            <h2>{MODULES[module].title}<ArrowRight aria-hidden="true" /></h2>
+            <h2>{MODULES[module].title}<span className="open">Open <ArrowRight aria-hidden="true" /></span></h2>
             <p>{text}</p>
             <Preview />
           </Link>
@@ -48,7 +48,7 @@ export default function DashboardPage() {
                   <button onClick={() => setConfirming(null)}>Keep</button>
                 </span>
               ) : (
-                <button className="link" aria-label={`Delete ${name}`} onClick={() => setConfirming(id)}>
+                <button className="small" aria-label={`Delete ${name}`} onClick={() => setConfirming(id)}>
                   Delete
                 </button>
               )}

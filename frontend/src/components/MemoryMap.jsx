@@ -30,7 +30,7 @@ export default function MemoryMap({ title, blocks, colour, notes = new Map(), ac
               role="listitem"
               title={text}
               className={classes.filter(Boolean).join(' ')}
-              style={{ left: percent(start), width: percent(block.size), '--order': order.indexOf(start) }}
+              style={{ '--start': percent(start), '--size': percent(block.size), '--order': order.indexOf(start) }}
             >
               <span className="sr-only">{text}</span>
               <span className="block-body" aria-hidden="true">
@@ -43,7 +43,7 @@ export default function MemoryMap({ title, blocks, colour, notes = new Map(), ac
           );
         })}
         {cursor !== undefined && (
-          <span className="cursor" style={{ left: percent(cursor) }} title={`Next Fit resumes at ${cursor}`} />
+          <span className="cursor" style={{ '--start': percent(cursor) }} title={`Next Fit resumes at ${cursor}`} />
         )}
       </div>
     </figure>
